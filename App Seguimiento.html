@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Recomposición Funcional</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent: #00d2ff;
+            --accent-secondary: #3a7bd5;
+            --success: #00e676;
+            --danger: #ff5252;
+            --border: #333333;
+            --radius: 12px;
+            --mate-color: #38ef7d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Forms and Inputs */
+        input[type="number"], input[type="date"], select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #2a2a2a;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input[type="number"]:focus, input[type="date"]:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--accent-secondary), var(--accent));
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+            width: 100%;
+            margin-top: 5px;
+            touch-action: manipulation; 
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-group button {
+            flex: 1;
+            font-size: 0.85rem;
+            padding: 15px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        .progress-track {
+            display: flex;
+            background-color: #2a2a2a;
+            border-radius: 4px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-fill.agua { background-color: var(--accent); }
+        .progress-fill.mate { background-color: var(--mate-color); }
+        
+        .progress-fill.success {
+            background-color: var(--success) !important;
+        }
+
+        /* Habits List */
+        .habit-list {
+            list-style: none;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background-color: #2a2a2a;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .habit-item:hover {
+            background-color: #333;
+        }
+
+        .habit-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--success);
+            cursor: pointer;
+        }
+
+        /* Meals List */
+        .meal-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background-color: #2a2a2a;
+            border-radius: 6px;
+            gap: 10px;
+        }
+
+        .meal-item label {
+            width: 100px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .meal-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--success);
+            cursor: pointer;
+        }
+
+        .meal-item input[type="text"] {
+            flex: 1;
+            margin-bottom: 0;
+            padding: 8px;
+            background-color: #1a1a1a;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        /* Logs */
+        .log-list {
+            list-style: none;
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .log-list li {
+            font-size: 0.9rem;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-list li:last-child {
+            border-bottom: none;
+        }
+
+        .btn-delete {
+            background: transparent;
+            color: var(--danger);
+            border: none;
+            padding: 5px;
+            width: auto;
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .btn-delete:hover {
+            opacity: 0.7;
+        }
+
+        /* Utilities */
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 10px; }
+        .mt-1 { margin-top: 10px; }
+
+        .header-goals {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 10px auto;
+            background: #2a2a2a;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: inline-block;
+            border: 1px solid var(--border);
+        }
+
+        .header-actual {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            margin: 5px auto 10px auto;
+            background: #202020;
+            padding: 8px 15px;
+            border-radius: 8px;
+            display: inline-block;
+            border: 1px solid var(--accent);
+        }
+
+        .hydro-breakdown {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .date-picker-container {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .date-picker-container input[type="date"] {
+            width: auto;
+            margin-bottom: 0;
+            font-size: 1rem;
+            padding: 8px 12px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .dashboard { gap: 15px; }
+            body { padding: 10px; }
+            
+            .meal-item {
+                flex-wrap: wrap;
+            }
+            .meal-item input[type="text"] {
+                width: 100%;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Panel de Recomposición Funcional</h1>
+        <div class="header-goals">
+            <strong>Objetivos Nov 2026:</strong> Peso: 90kg | %FAT: 18% | %MM: 40% | GV: ≤ 8
+        </div>
+        <div class="header-actual" id="header-actual">
+            <strong>Actual:</strong> Cargando...
+        </div>
+        <div class="date-picker-container">
+            <label for="global-date" style="font-weight: bold; color: var(--accent);">Fecha:</label>
+            <input type="date" id="global-date" onchange="changeGlobalDate()">
+        </div>
+    </header>
+
+    <div class="dashboard">
+        
+        <!-- 1. Estación de Hidratación -->
+        <div class="card">
+            <h2>1. Estación de Hidratación</h2>
+            <div class="text-center mb-1">
+                <h3 id="hydro-text" style="font-size: 1.8rem; color: var(--text-main);">0 / 3000 ml</h3>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 5px;">Meta Diaria Total</p>
+                
+                <div id="hydro-breakdown" class="hydro-breakdown">
+                    <span style="color: var(--accent);">💧 Agua: 0 ml</span>
+                    <span style="color: var(--mate-color);">🧉 Mate: 0 ml</span>
+                </div>
+            </div>
+            
+            <div class="progress-track mb-1" style="height: 20px; border-radius: 10px; background-color: #222;">
+                <div class="progress-fill agua" id="hydro-bar-agua" style="width: 0%; border-radius: 10px 0 0 10px;"></div>
+                <div class="progress-fill mate" id="hydro-bar-mate" style="width: 0%; border-radius: 0 10px 10px 0;"></div>
+            </div>
+
+            <div class="btn-group">
+                <button onclick="addWater('agua', 710, 'Botella')"><span>Botella</span><span>+710 ml</span></button>
+                <button onclick="addWater('mate', 1000, 'Termo')" style="background: linear-gradient(90deg, #11998e, #38ef7d);"><span>Termo Mate</span><span>+1000 ml</span></button>
+                <button onclick="addWater('agua', 250, 'Vaso')" style="background: linear-gradient(90deg, #4A00E0, #8E2DE2);"><span>Vaso</span><span>+250 ml</span></button>
+                <button onclick="undoLastWater()" style="background: #444; flex: 0.5;" title="Deshacer última carga"><span>↩️</span></button>
+            </div>
+
+            <!-- Registro detallado de Hidratación -->
+            <div class="mt-1">
+                <h3 style="font-size: 1rem; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 5px;">Registro de Ingesta</h3>
+                <ul class="log-list" id="hydro-log" style="max-height: 120px;">
+                    <!-- Se inyecta el historial vía JS -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. Auditoría de Nutrición -->
+        <div class="card">
+            <h2>2. Auditoría de Nutrición (Hoy)</h2>
+            <ul class="habit-list" id="habits-list">
+                <!-- Se inyectan los checkboxes vía JS -->
+            </ul>
+        </div>
+
+        <!-- 3. Registro de Comidas -->
+        <div class="card">
+            <h2>3. Comidas (Hoy)</h2>
+            <div id="meals-list">
+                <!-- Se inyectan las comidas vía JS -->
+            </div>
+        </div>
+
+        <!-- 4. Entrenamiento y Movilidad -->
+        <div class="card">
+            <h2>4. Entrenamiento y Movilidad</h2>
+            
+            <ul class="habit-list" id="mobility-habits-list" style="margin-bottom: 15px;">
+                <!-- Se inyectan los checkboxes de descanso y movilidad vía JS -->
+            </ul>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px;">
+                <select id="train-select">
+                    <option value="Pádel">Pádel</option>
+                    <option value="Fútbol">Fútbol</option>
+                    <option value="Gimnasio">Gimnasio</option>
+                    <option value="Bicicleta">Bicicleta</option>
+                    <option value="Running">Running</option>
+                </select>
+                <select id="train-duration">
+                    <option value="15 min">15 min</option>
+                    <option value="30 min">30 min</option>
+                    <option value="45 min">45 min</option>
+                    <option value="1 hora">1 hora</option>
+                    <option value="1:30 horas">1:30 horas</option>
+                    <option value="2:00 horas">2:00 horas</option>
+                    <option value="2:30 horas">2:30 horas</option>
+                    <option value="3:00 horas">3:00 horas</option>
+                </select>
+                <select id="train-intensity">
+                    <option value="Baja">Baja</option>
+                    <option value="Media">Media</option>
+                    <option value="Alta">Alta</option>
+                </select>
+            </div>
+            <button onclick="saveTraining()">Registrar Actividad</button>
+            
+            <div class="mt-1">
+                <h3 style="font-size: 1rem; color: var(--text-muted);">Historial Semanal</h3>
+                <ul class="log-list" id="train-log">
+                    <!-- Se inyecta el historial vía JS -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. Telemetría Biométrica -->
+        <div class="card">
+            <h2>5. Telemetría Biométrica</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <input type="number" id="bio-peso" placeholder="Peso (kg)" step="0.1">
+                <input type="number" id="bio-fat" placeholder="%FAT Total" step="0.1">
+                <input type="number" id="bio-mm" placeholder="%Masa Muscular" step="0.1">
+                <input type="number" id="bio-gv" placeholder="Grasa Visceral" step="0.1">
+            </div>
+            <button onclick="saveBiometrics()">Guardar Registro</button>
+            
+            <div class="progress-container" id="bio-display">
+                <!-- Se inyectan las barras de progreso vía JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- HELPERS DE LOCALSTORAGE ---
+        function getLocalData(key) { return JSON.parse(localStorage.getItem(key)) || {}; }
+        function setLocalData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function getLocalArray(key) { return JSON.parse(localStorage.getItem(key)) || []; }
+        function setLocalArray(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+        // --- UTILIDADES DE FECHA ---
+        function getTodayString() {
+            const today = new Date();
+            return today.getFullYear() + '-' + 
+                   String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                   String(today.getDate()).padStart(2, '0');
+        }
+
+        let currentDateKey = getTodayString();
+
+        function updateHeaderActual() {
+            const data = getLocalData('pr_biometrics_daily');
+            const dates = Object.keys(data).sort(); 
+            const actualDiv = document.getElementById('header-actual');
+            
+            if (dates.length > 0) {
+                const latestDate = dates[dates.length - 1]; 
+                const latestData = data[latestDate];
+                
+                const parts = latestDate.split('-');
+                const displayDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                
+                actualDiv.innerHTML = `<strong>Actual (${displayDate}):</strong> Peso: ${latestData.peso}kg | %FAT: ${latestData.fat}% | %MM: ${latestData.mm}% | GV: ${latestData.gv}`;
+            } else {
+                actualDiv.innerHTML = `<strong>Actual:</strong> Sin registros biométricos previos.`;
+            }
+        }
+
+        function changeGlobalDate() {
+            const inputDate = document.getElementById('global-date').value;
+            if(inputDate) {
+                currentDateKey = inputDate;
+                loadBiometrics();
+                loadHydration();
+                loadHabits();
+                loadTraining();
+                loadMeals();
+            }
+        }
+
+        // --- 5. TELEMETRÍA BIOMÉTRICA ---
+        const bioGoals = { peso: 90, fat: 18, mm: 40, gv: 8 };
+
+        function loadBiometrics() {
+            const data = getLocalData('pr_biometrics_daily');
+            const display = document.getElementById('bio-display');
+            display.innerHTML = '';
+
+            document.getElementById('bio-peso').value = '';
+            document.getElementById('bio-fat').value = '';
+            document.getElementById('bio-mm').value = '';
+            document.getElementById('bio-gv').value = '';
+
+            if (data[currentDateKey]) {
+                const last = data[currentDateKey];
+                
+                document.getElementById('bio-peso').value = last.peso;
+                document.getElementById('bio-fat').value = last.fat;
+                document.getElementById('bio-mm').value = last.mm;
+                document.getElementById('bio-gv').value = last.gv;
+
+                const calcPctInverso = (current, goal) => Math.min(100, Math.max(0, (goal / current) * 100));
+                const calcPctDirecto = (current, goal) => Math.min(100, Math.max(0, (current / goal) * 100));
+
+                const metrics = [
+                    { name: 'Peso', val: last.peso, goal: bioGoals.peso, unit: 'kg', pct: calcPctInverso(last.peso, bioGoals.peso) },
+                    { name: '% Grasa', val: last.fat, goal: bioGoals.fat, unit: '%', pct: calcPctInverso(last.fat, bioGoals.fat) },
+                    { name: '% Muscular', val: last.mm, goal: bioGoals.mm, unit: '%', pct: calcPctDirecto(last.mm, bioGoals.mm) },
+                    { name: 'G. Visceral', val: last.gv, goal: bioGoals.gv, unit: '', pct: calcPctInverso(last.gv, bioGoals.gv) }
+                ];
+
+                metrics.forEach(m => {
+                    const isGoalMet = (m.name === '% Muscular') ? m.val >= m.goal : m.val <= m.goal;
+                    const colorClass = isGoalMet ? 'success' : '';
+                    const progressVal = isGoalMet ? 100 : m.pct;
+
+                    display.innerHTML += `
+                        <div class="progress-label">
+                            <span>${m.name}: ${m.val} ${m.unit}</span>
+                            <span>Meta: ${m.goal} ${m.unit}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill ${colorClass}" style="width: ${progressVal}%"></div>
+                        </div>
+                    `;
+                });
+            } else {
+                display.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem; text-align:center;">Sin registros biométricos en esta fecha.</p>';
+            }
+        }
+
+        function saveBiometrics() {
+            const peso = parseFloat(document.getElementById('bio-peso').value);
+            const fat = parseFloat(document.getElementById('bio-fat').value);
+            const mm = parseFloat(document.getElementById('bio-mm').value);
+            const gv = parseFloat(document.getElementById('bio-gv').value);
+
+            if (isNaN(peso) || isNaN(fat) || isNaN(mm) || isNaN(gv)) {
+                return alert("Completa todos los campos biométricos con números válidos.");
+            }
+
+            const data = getLocalData('pr_biometrics_daily');
+            data[currentDateKey] = { peso, fat, mm, gv };
+            setLocalData('pr_biometrics_daily', data);
+            
+            loadBiometrics();
+            updateHeaderActual(); 
+        }
+
+        // --- 1. HIDRATACIÓN (AGUA Y MATE) ---
+        const maxWater = 3000;
+
+        function loadHydration() {
+            const data = getLocalData('pr_hydration');
+            let currentDayData = data[currentDateKey];
+            
+            // Migración de datos viejos (si existen) al nuevo formato { agua, mate }
+            if (typeof currentDayData === 'number') {
+                currentDayData = { agua: currentDayData, mate: 0 };
+            } else if (currentDayData && (currentDayData.botellaVaso !== undefined || currentDayData.termo !== undefined)) {
+                currentDayData = { agua: currentDayData.botellaVaso || 0, mate: currentDayData.termo || 0 };
+                data[currentDateKey] = currentDayData;
+                setLocalData('pr_hydration', data);
+            } else if (!currentDayData) {
+                currentDayData = { agua: 0, mate: 0 };
+            }
+            
+            const history = getLocalArray('pr_hydro_history_' + currentDateKey);
+            updateHydrationUI(currentDayData, history);
+        }
+
+        function addWater(category, amount, label) {
+            const data = getLocalData('pr_hydration');
+            let currentDayData = data[currentDateKey] || { agua: 0, mate: 0 };
+            
+            currentDayData[category] += amount;
+            data[currentDateKey] = currentDayData;
+            setLocalData('pr_hydration', data);
+
+            const history = getLocalArray('pr_hydro_history_' + currentDateKey);
+            
+            // Registrar hora actual
+            const now = new Date();
+            const timeString = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            
+            history.push({ category, amount, label, time: timeString });
+            setLocalArray('pr_hydro_history_' + currentDateKey, history);
+
+            updateHydrationUI(currentDayData, history);
+        }
+
+        function undoLastWater() {
+            const history = getLocalArray('pr_hydro_history_' + currentDateKey);
+            if (history.length === 0) return; 
+
+            const lastAction = history.pop();
+            setLocalArray('pr_hydro_history_' + currentDateKey, history);
+
+            const data = getLocalData('pr_hydration');
+            let currentDayData = data[currentDateKey] || { agua: 0, mate: 0 };
+            
+            // Usamos lastAction.category (agua o mate) en vez del antiguo type
+            const targetCategory = lastAction.category || (lastAction.type === 'termo' ? 'mate' : 'agua'); 
+            
+            currentDayData[targetCategory] = Math.max(0, currentDayData[targetCategory] - lastAction.amount);
+            data[currentDateKey] = currentDayData;
+            setLocalData('pr_hydration', data);
+            
+            updateHydrationUI(currentDayData, history);
+        }
+
+        function updateHydrationUI(dayData, history) {
+            const aguaTotal = dayData.agua || 0;
+            const mateTotal = dayData.mate || 0;
+            const total = aguaTotal + mateTotal;
+            
+            document.getElementById('hydro-text').innerText = `${total} / ${maxWater} ml`;
+            
+            document.getElementById('hydro-breakdown').innerHTML = `
+                <span style="color: var(--accent);">💧 Agua: ${aguaTotal} ml</span>
+                <span style="color: var(--mate-color);">🧉 Mate: ${mateTotal} ml</span>
+            `;
+            
+            // Calculo para barra compuesta
+            const pctAgua = Math.min(100, (aguaTotal / maxWater) * 100);
+            // El porcentaje de mate arranca donde termina el agua, limitando a 100% total
+            const pctMate = Math.min(100 - pctAgua, (mateTotal / maxWater) * 100);
+            
+            const barAgua = document.getElementById('hydro-bar-agua');
+            const barMate = document.getElementById('hydro-bar-mate');
+            
+            barAgua.style.width = `${pctAgua}%`;
+            barMate.style.width = `${pctMate}%`;
+            
+            if (pctAgua + pctMate >= 100) {
+                barAgua.classList.add('success');
+                barMate.classList.add('success');
+            } else {
+                barAgua.classList.remove('success');
+                barMate.classList.remove('success');
+            }
+
+            // Actualizar lista/log
+            const logList = document.getElementById('hydro-log');
+            logList.innerHTML = '';
+            
+            if (history.length === 0) {
+                logList.innerHTML = '<li style="justify-content: center;">Sin ingestas registradas hoy.</li>';
+                return;
+            }
+
+            // Mostrar el historial inverso (más reciente arriba)
+            for (let i = history.length - 1; i >= 0; i--) {
+                const item = history[i];
+                const icon = (item.category === 'mate' || item.type === 'termo') ? '🧉' : '💧';
+                const label = item.label || (item.type === 'termo' ? 'Termo' : 'Agua');
+                const time = item.time || '--:--';
+                
+                logList.innerHTML += `
+                    <li>
+                        <span>${icon} <strong>${label}</strong> (+${item.amount} ml)</span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">${time}</span>
+                    </li>
+                `;
+            }
+        }
+
+        // --- 2 Y 4. HÁBITOS Y MOVILIDAD ---
+        const nutritionHabitsConfig = [
+            { id: 'h2', text: 'Agua en ayunas' },
+            { id: 'h3', text: 'Romper ayuno con proteína' },
+            { id: 'h4', text: 'Fruta media mañana' },
+            { id: 'h5', text: 'Almuerzo de oficina: Proteína priorizada y control de carbohidratos.' },
+            { id: 'h7', text: 'Merienda proteica (gym) / liviana' },
+            { id: 'h8', text: 'Cena acorde: Sopa de vegetales / Cena liviana / Proteica' }
+        ];
+
+        const mobilityHabitsConfig = [
+            { id: 'h1', text: 'Descanso: Mínimo de 7.5 horas de sueño nocturno real.' },
+            { id: 'h6', text: 'Ejercicios Oficina (Pausas activas)' },
+            { id: 'h9', text: 'Movilidad: Estiramientos' }
+        ];
+
+        function loadHabits() {
+            const allHabitsData = getLocalData('pr_habits');
+            const todayHabits = allHabitsData[currentDateKey] || {};
+
+            const nutritionList = document.getElementById('habits-list');
+            nutritionList.innerHTML = '';
+            nutritionHabitsConfig.forEach(habit => {
+                const isChecked = todayHabits[habit.id] ? 'checked' : '';
+                nutritionList.innerHTML += `
+                    <li class="habit-item">
+                        <label style="display:flex; align-items:flex-start; width:100%; cursor:pointer;">
+                            <input type="checkbox" onchange="toggleHabit('${habit.id}', this.checked)" ${isChecked}>
+                            <span style="flex:1; line-height: 1.4;">${habit.text}</span>
+                        </label>
+                    </li>
+                `;
+            });
+
+            const mobilityList = document.getElementById('mobility-habits-list');
+            mobilityList.innerHTML = '';
+            mobilityHabitsConfig.forEach(habit => {
+                const isChecked = todayHabits[habit.id] ? 'checked' : '';
+                mobilityList.innerHTML += `
+                    <li class="habit-item">
+                        <label style="display:flex; align-items:flex-start; width:100%; cursor:pointer;">
+                            <input type="checkbox" onchange="toggleHabit('${habit.id}', this.checked)" ${isChecked}>
+                            <span style="flex:1; line-height: 1.4;">${habit.text}</span>
+                        </label>
+                    </li>
+                `;
+            });
+        }
+
+        function toggleHabit(id, isChecked) {
+            const allHabitsData = getLocalData('pr_habits');
+            if (!allHabitsData[currentDateKey]) allHabitsData[currentDateKey] = {};
+            
+            allHabitsData[currentDateKey][id] = isChecked;
+            setLocalData('pr_habits', allHabitsData);
+        }
+
+        // --- 4. CENTRO DE ENTRENAMIENTO ---
+        function loadTraining() {
+            const data = getLocalArray('pr_training');
+            const list = document.getElementById('train-log');
+            list.innerHTML = '';
+
+            if (data.length === 0) {
+                list.innerHTML = '<li style="justify-content: center;">No hay registros recientes.</li>';
+                return;
+            }
+
+            const startIndex = Math.max(0, data.length - 7);
+            for (let i = data.length - 1; i >= startIndex; i--) {
+                const log = data[i];
+                const dateParts = log.date.split('-');
+                const displayDate = `${dateParts[2]}/${dateParts[1]}`;
+                
+                const dur = log.duration ? ` - ${log.duration}` : '';
+                const int = log.intensity ? ` (${log.intensity})` : '';
+                
+                list.innerHTML += `
+                    <li>
+                        <span style="flex:1;">${log.activity}${dur}${int} <small style="margin-left: 10px;">[${displayDate}]</small></span>
+                        <button class="btn-delete" onclick="deleteTraining(${i})" title="Eliminar registro">❌</button>
+                    </li>
+                `;
+            }
+        }
+
+        function saveTraining() {
+            const activity = document.getElementById('train-select').value;
+            const duration = document.getElementById('train-duration').value;
+            const intensity = document.getElementById('train-intensity').value;
+            
+            const data = getLocalArray('pr_training');
+            data.push({ date: currentDateKey, activity: activity, duration: duration, intensity: intensity });
+            setLocalArray('pr_training', data);
+            
+            loadTraining();
+        }
+
+        function deleteTraining(index) {
+            const data = getLocalArray('pr_training');
+            data.splice(index, 1);
+            setLocalArray('pr_training', data);
+            loadTraining();
+        }
+
+        // --- 3. COMIDAS ---
+        const mealsConfig = [
+            { id: 'm1', name: 'Desayuno' },
+            { id: 'm2', name: 'Coffe Break' },
+            { id: 'm3', name: 'Almuerzo' },
+            { id: 'm4', name: 'Break Siesta' },
+            { id: 'm5', name: 'Merienda' },
+            { id: 'm6', name: 'Tentempié' },
+            { id: 'm7', name: 'Cena' }
+        ];
+
+        function loadMeals() {
+            const allMealsData = getLocalData('pr_meals_daily');
+            const todayMeals = allMealsData[currentDateKey] || {};
+
+            const container = document.getElementById('meals-list');
+            container.innerHTML = '';
+
+            mealsConfig.forEach(meal => {
+                const mealData = todayMeals[meal.id] || { checked: false, text: '' };
+                const isChecked = mealData.checked ? 'checked' : '';
+                
+                container.innerHTML += `
+                    <div class="meal-item">
+                        <input type="checkbox" id="chk-${meal.id}" onchange="updateMeal('${meal.id}')" ${isChecked}>
+                        <label for="chk-${meal.id}">${meal.name}</label>
+                        <input type="text" id="txt-${meal.id}" onchange="updateMeal('${meal.id}')" value="${mealData.text}" placeholder="¿Qué ingeriste?">
+                    </div>
+                `;
+            });
+        }
+
+        function updateMeal(id) {
+            const isChecked = document.getElementById(`chk-${id}`).checked;
+            const textValue = document.getElementById(`txt-${id}`).value;
+            
+            const allMealsData = getLocalData('pr_meals_daily');
+            if (!allMealsData[currentDateKey]) allMealsData[currentDateKey] = {};
+            
+            allMealsData[currentDateKey][id] = { checked: isChecked, text: textValue };
+            setLocalData('pr_meals_daily', allMealsData);
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.onload = () => {
+            const globalDateInput = document.getElementById('global-date');
+            globalDateInput.max = getTodayString(); 
+            globalDateInput.value = currentDateKey;
+
+            updateHeaderActual(); 
+            loadBiometrics();
+            loadHydration();
+            loadHabits();
+            loadTraining();
+            loadMeals();
+        };
+    </script>
+</body>
+</html>
